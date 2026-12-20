@@ -97,8 +97,8 @@
 - Genera un **cuadro de desglose nutricional por ingrediente** y peso total estimado.
 - Al agregar a **Hoy**, indica **exactamente cuántos gramos comiste** (calibrando el peso total de la receta si la pesas en balanza) para calcular calorías y macros proporcionales.
 
-### 7. Compartir entre personas, Widget Android y Tema Claro/Oscuro
-- **Compartir comidas y recetas**: envía cualquier comida o receta por WhatsApp (código compacto `[PP:...]`) o como archivo `.json`. Quien la recibe puede importarla directo en **Hoy** o en **Recetas**, con alerta automática de sus propias alergias.
+### 7. Compartir entre usuarios de la app, Widget Android y Tema Claro/Oscuro
+- **Compartir comidas y recetas (entre usuarios de Pulso & Plato)**: pensado exclusivamente para personas que **también tienen instalada Pulso & Plato** (por ejemplo pareja o familia). Puedes enviar cualquier comida o receta por WhatsApp mediante un código propio de la app (`[PP:...]`) o como archivo `.json` para que la otra persona la importe en su pestaña **Hoy** o **Recetas** con alerta automática de sus propias alergias (no es compatible con apps de terceros).
 - **Coach AI**: accesible desde el botón circular superior en **Hoy** para consultar dudas o registrar comidas conversando.
 - **Widget para Android**: muestra el avance diario de calorías, proteína, carbohidratos y grasas en la pantalla de inicio con acceso directo a *Ingresar Comida*.
 - **Tema Claro y Oscuro** + **Respaldo local completo en archivo `.json`** desde **Ajustes**.
