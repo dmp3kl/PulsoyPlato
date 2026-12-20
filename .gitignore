@@ -1,0 +1,33 @@
+# Dependencies & build outputs
+node_modules/
+.expo/
+dist/
+build/
+web-build/
+
+# Environment & secrets (NEVER commit API keys)
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+*.apk
+*.aab
+
+# Local databases & personal images
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+apps/backend/data/
+imagenes/
+/app.json
+/eas.json
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+.claude/

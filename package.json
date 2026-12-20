@@ -1,0 +1,16 @@
+{
+  "name": "kairofit-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "KairoFit — App Android de nutrición y entrenamiento adaptativo gestionada con Gemini y Google Sign-In",
+  "scripts": {
+    "dev:backend": "npm --prefix apps/backend run dev",
+    "dev:mobile": "npm --prefix apps/mobile run start",
+    "dev:web": "npm --prefix apps/mobile run web",
+    "android": "npm --prefix apps/mobile run android",
+    "test:backend": "npm --prefix apps/backend test",
+    "typecheck:backend": "npm --prefix apps/backend run typecheck",
+    "typecheck:mobile": "npm --prefix apps/mobile run typecheck",
+    "typecheck": "npm run typecheck:backend && npm run typecheck:mobile"
+  }
+}

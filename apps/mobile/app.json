@@ -1,0 +1,71 @@
+{
+  "expo": {
+    "name": "Pulso & Plato",
+    "slug": "kairofit-ai",
+    "scheme": "kairofit",
+    "version": "1.4.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "backgroundColor": "#0B1117"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.kairofit.app"
+    },
+    "android": {
+      "package": "com.kairofit.app",
+      "versionCode": 6,
+      "softwareKeyboardLayoutMode": "resize",
+      "permissions": [
+        "CAMERA",
+        "READ_MEDIA_IMAGES"
+      ],
+      "adaptiveIcon": {
+        "backgroundColor": "#0B1117",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-web-browser",
+      "expo-secure-store",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Permite a KairoFit AI usar la cámara para escanear códigos de barras y fotografiar platos."
+        }
+      ],
+      "expo-sharing",
+      [
+        "react-native-android-widget",
+        {
+          "widgets": [
+            {
+              "name": "PulsoPlatoMacros",
+              "label": "Pulso & Plato — Macros",
+              "description": "Avance diario de Proteína, Carbos, Grasas y botón rápido Ingresar Comida",
+              "minWidth": "250dp",
+              "minHeight": "130dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "resizeMode": "horizontal|vertical",
+              "updatePeriodMillis": 1800000
+            }
+          ]
+        }
+      ]
+    ],
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "2329e870-b619-40e0-af62-bec2d8253f06"
+      }
+    }
+  }
+}
