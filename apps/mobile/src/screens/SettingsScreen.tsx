@@ -23,7 +23,8 @@ import { downloadBackupFile, pickBackupJsonFile } from '../utils/backupFile';
 const MEAL_TYPE_LABELS: Record<MealType, string> = {
   breakfast: 'Desayuno',
   lunch: 'Almuerzo',
-  snack: 'Colación',
+  snack: 'Snack 1',
+  snack2: 'Snack 2',
   dinner: 'Once / Cena',
   post_workout: 'SOS Post-Entreno',
 };

@@ -68,7 +68,7 @@ export interface MealItem {
   fat_g: number;
 }
 
-export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'post_workout';
+export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'snack2' | 'post_workout';
 
 export interface MealLog {
   id: string;

@@ -32,7 +32,8 @@ export interface SharedMealPayload {
 const MEAL_NAMES: Record<MealType, string> = {
   breakfast: 'Desayuno',
   lunch: 'Almuerzo',
-  snack: 'Colación',
+  snack: 'Snack 1',
+  snack2: 'Snack 2',
   dinner: 'Once / Cena',
   post_workout: 'SOS Post-Entreno',
 };
@@ -269,6 +270,7 @@ function normalizeMealType(raw: unknown): MealType {
     raw === 'breakfast' ||
     raw === 'lunch' ||
     raw === 'snack' ||
+    raw === 'snack2' ||
     raw === 'dinner' ||
     raw === 'post_workout'
   ) {

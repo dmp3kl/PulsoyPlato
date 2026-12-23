@@ -8,7 +8,8 @@ import type { MealLog, MealType } from '../types/api';
 const MEAL_LABELS: Record<MealType, { label: string; icon: keyof typeof Ionicons.glyphMap }> = {
   breakfast: { label: 'Desayuno', icon: 'sunny-outline' },
   lunch: { label: 'Almuerzo', icon: 'restaurant-outline' },
-  snack: { label: 'Colación', icon: 'cafe-outline' },
+  snack: { label: 'Snack 1', icon: 'cafe-outline' },
+  snack2: { label: 'Snack 2', icon: 'nutrition-outline' },
   dinner: { label: 'Once / Cena', icon: 'moon-outline' },
   post_workout: { label: 'SOS Post-Entreno', icon: 'flash' },
 };

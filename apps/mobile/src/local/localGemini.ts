@@ -57,7 +57,7 @@ function buildScheduledWorkoutDirective(sw?: ScheduledWorkout | null): string {
   } else if (hour < 16) {
     timingRule = `Entrena al MEDIODÍA (${sw.time}): Desayuno con carbohidratos complejos sostenidos + proteína para rendir al máximo; Almuerzo post-entreno con alta proteína (35-45g) + carbohidratos limpios para recuperación muscular; Once ligera y proteica.`;
   } else {
-    timingRule = `Entrena en la TARDE/NOCHE (${sw.time}): Desayuno con base sólida de proteína y energía; Almuerzo como carga PRE-ENTRENO principal (carbohidratos complejos de combustión sostenida + proteína magra, evitando exceso de grasas pesadas que entorpezcan el entreno a las ${sw.time}); Colación (si aplica) ligera pre-entreno 60-90 min antes; Once como comida POST-ENTRENO enfocada en recuperación muscular (proteína de alto valor biológico + carbohidratos limpios de fácil digestión antes de dormir).`;
+    timingRule = `Entrena en la TARDE/NOCHE (${sw.time}): Desayuno con base sólida de proteína y energía; Almuerzo como carga PRE-ENTRENO principal (carbohidratos complejos de combustión sostenida + proteína magra, evitando exceso de grasas pesadas que entorpezcan el entreno a las ${sw.time}); Snack (si aplica) ligero pre-entreno 60-90 min antes; Once como comida POST-ENTRENO enfocada en recuperación muscular (proteína de alto valor biológico + carbohidratos limpios de fácil digestión antes de dormir).`;
   }
 
   return `🏋️ HOY ES DÍA DE ${typeLabel} PROGRAMADO EN EL CALENDARIO A LAS ${sw.time} HRS (PRIORIDAD MÁXIMA). TODOS los alimentos de Desayuno, Almuerzo y Once deben diseñarse estratégicamente para rendir al máximo en ese entrenamiento y recuperarse bien. ${timingRule}`;
@@ -349,6 +349,7 @@ function fallbackMeal(rawInput: string, mealType: MealType, hasImage = false): P
       breakfast: { name: rawInput.slice(0, 40), portion: '1 porción', calories: 380, protein_g: 18, carbs_g: 44, fat_g: 14 },
       lunch: { name: rawInput.slice(0, 40), portion: '1 plato', calories: 610, protein_g: 34, carbs_g: 62, fat_g: 22 },
       snack: { name: rawInput.slice(0, 40), portion: '1 porción', calories: 220, protein_g: 10, carbs_g: 24, fat_g: 8 },
+      snack2: { name: rawInput.slice(0, 40), portion: '1 porción', calories: 220, protein_g: 10, carbs_g: 24, fat_g: 8 },
       dinner: { name: rawInput.slice(0, 40), portion: '1 porción', calories: 420, protein_g: 28, carbs_g: 38, fat_g: 15 },
       post_workout: { name: rawInput.slice(0, 40), portion: '1 porción', calories: 240, protein_g: 26, carbs_g: 22, fat_g: 5 },
     };
@@ -412,7 +413,7 @@ export async function generateNextDayRebalanceDirect(
       ? [
           { type: 'breakfast', label: 'Desayuno', share: 0.22 },
           { type: 'lunch', label: 'Almuerzo', share: 0.32 },
-          { type: 'snack', label: 'Colación', share: 0.11 },
+          { type: 'snack', label: 'Snack 1', share: 0.11 },
           { type: 'dinner', label: 'Once', share: 0.22 },
           { type: 'post_workout', label: `SOS Post-Entreno (post ${scheduledToday!.time})`, share: 0.13 },
         ]
@@ -426,7 +427,7 @@ export async function generateNextDayRebalanceDirect(
       ? [
           { type: 'breakfast', label: 'Desayuno', share: 0.25 },
           { type: 'lunch', label: 'Almuerzo', share: 0.35 },
-          { type: 'snack', label: 'Colación', share: 0.13 },
+          { type: 'snack', label: 'Snack 1', share: 0.13 },
           { type: 'dinner', label: 'Once', share: 0.27 },
         ]
       : [
@@ -503,8 +504,8 @@ Responde SIEMPRE en JSON estricto:
   "adjustment_reason": "2-3 frases concretas explicando cómo se cruzó su InBody, sus ejercicios recientes, lo comido ayer/hoy y sus reglas para diseñar este menú.",
   "meals": [
     {
-      "meal_type": "breakfast" | "lunch" | "snack" | "dinner" | "post_workout",
-      "label": "Desayuno" | "Almuerzo" | "Colación" | "Once" | "SOS Post-Entreno",
+      "meal_type": "breakfast" | "lunch" | "snack" | "snack2" | "dinner" | "post_workout",
+      "label": "Desayuno" | "Almuerzo" | "Snack 1" | "Snack 2" | "Once" | "SOS Post-Entreno",
       "title": "Nombre nuevo y apetitoso del plato",
       "description": "Breve descripción práctica",
       "ingredients": ["ingrediente con porción exacta en gramos/unidades"],
@@ -569,8 +570,13 @@ Tiempos de comida a generar ahora: ${slotsInstruction}.${avoidText}`;
     },
     snack: {
       title: 'Yogurt alto en proteína con frutos rojos',
-      desc: 'Colación rápida rica en proteína.',
+      desc: 'Snack rápido rico en proteína.',
       ing: ['1 pote yogurt proteico sin azúcar', 'Puñado chico de arándanos o frutillas'],
+    },
+    snack2: {
+      title: 'Fruta fresca con puñado de almendras o yogurt proteico',
+      desc: 'Snack ligero de tarde para sostener la energía.',
+      ing: ['1 fruta fresca', '15 g frutos secos o 1 yogurt proteico'],
     },
     dinner: {
       title: 'Rollitos tibios de pechuga de pavo con quesillo e infusión',
@@ -736,7 +742,7 @@ export async function chatCoachDirect(
 }> {
   const sys = `Eres Pulso & Plato, coach personal 24/7 de nutrición y entrenamiento en español.
 REGISTRO AUTOMÁTICO DESDE EL CHAT:
-- Si el usuario te cuenta que YA comió o bebió algo hoy, extrae cada comida en "logged_meals" con meal_type ("breakfast", "lunch", "snack" o "dinner") y calorías/macros realistas.
+- Si el usuario te cuenta que YA comió o bebió algo hoy, extrae cada comida en "logged_meals" con meal_type ("breakfast", "lunch", "snack", "snack2", "dinner" o "post_workout") y calorías/macros realistas.
 - Si solo PREGUNTA o pide ideas, deja "logged_meals": [].
 - Si menciona su peso actual (ej. "pesé 81.4 kg"), ponlo en "logged_weight_kg".
 - Si indica una nueva alergia o regla digestiva (ej. "soy alérgica a los champiñones"), ponla en "new_allergy_or_rule".
@@ -781,7 +787,7 @@ Historial:\n${histText || '(Inicio)'}\nMensaje actual: ${userMessage}`;
       ? res.logged_meals
           .filter((m) => m && typeof m.title === 'string' && typeof m.calories === 'number' && m.calories > 0)
           .map((m) => ({
-            meal_type: ['breakfast', 'lunch', 'snack', 'dinner', 'post_workout'].includes(m.meal_type)
+            meal_type: ['breakfast', 'lunch', 'snack', 'snack2', 'dinner', 'post_workout'].includes(m.meal_type)
               ? m.meal_type
               : 'snack',
             title: m.title.trim(),

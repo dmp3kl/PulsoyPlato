@@ -48,8 +48,9 @@ import { buildSharedMealPayload, type SharedMealPayload } from '../utils/mealSha
 
 const MEAL_TYPES: Array<{ key: MealType; label: string }> = [
   { key: 'breakfast', label: 'Desayuno' },
+  { key: 'snack', label: 'Snack 1' },
   { key: 'lunch', label: 'Almuerzo' },
-  { key: 'snack', label: 'Colación' },
+  { key: 'snack2', label: 'Snack 2' },
   { key: 'dinner', label: 'Once/Cena' },
 ];
 
@@ -798,7 +799,7 @@ export const HomeNutritionScreen: React.FC = () => {
             </View>
 
             <View style={styles.mealTypeRow}>
-              {['Almuerzo', 'Colación', 'Once / Cena'].map((slot) => (
+              {['Almuerzo', 'Snack 1', 'Snack 2', 'Once / Cena'].map((slot) => (
                 <TouchableOpacity
                   key={slot}
                   style={[styles.typePill, advisorSlot === slot && styles.typePillActive]}
@@ -863,9 +864,11 @@ export const HomeNutritionScreen: React.FC = () => {
                             opt,
                             advisorSlot === 'Almuerzo'
                               ? 'lunch'
-                              : advisorSlot === 'Colación'
+                              : advisorSlot === 'Snack 1'
                                 ? 'snack'
-                                : 'dinner',
+                                : advisorSlot === 'Snack 2'
+                                  ? 'snack2'
+                                  : 'dinner',
                           )
                         }
                       >
@@ -1166,10 +1169,12 @@ const makeStyles = () => StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   sectionTitle: { color: colors.text, fontSize: 15, fontWeight: '800' },
-  mealTypeRow: { flexDirection: 'row', gap: 6 },
+  mealTypeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   typePill: {
-    flex: 1,
+    flexGrow: 1,
+    minWidth: '18%',
     alignItems: 'center',
+    paddingHorizontal: 10,
     paddingVertical: 7,
     borderRadius: radius.sm,
     backgroundColor: colors.surfaceElevated,

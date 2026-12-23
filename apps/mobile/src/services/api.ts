@@ -101,10 +101,11 @@ async function ensureUserAndProfile() {
 
 const MEAL_ORDER: Record<MealType, number> = {
   breakfast: 0,
-  lunch: 1,
-  snack: 2,
-  dinner: 3,
-  post_workout: 4,
+  snack: 1,
+  lunch: 2,
+  snack2: 3,
+  dinner: 4,
+  post_workout: 5,
 };
 
 function ensureMealItems(meal: MealLog): MealItem[] {

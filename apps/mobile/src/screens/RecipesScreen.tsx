@@ -47,8 +47,9 @@ const CHILEAN_UNITS: Array<{ key: RecipeUnit; short: string; label: string }> = 
 
 const MEAL_SLOTS: Array<{ key: MealType; label: string }> = [
   { key: 'breakfast', label: 'Desayuno' },
+  { key: 'snack', label: 'Snack 1' },
   { key: 'lunch', label: 'Almuerzo' },
-  { key: 'snack', label: 'Colación' },
+  { key: 'snack2', label: 'Snack 2' },
   { key: 'dinner', label: 'Once' },
 ];
 
@@ -1314,10 +1315,12 @@ const makeStyles = () =>
     slotOptionText: { color: colors.primary, fontSize: 14, fontWeight: '800' },
     gramInputGrid: { flexDirection: 'row', gap: 10 },
     presetsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-    slotRow: { flexDirection: 'row', gap: 6 },
+    slotRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
     slotPill: {
-      flex: 1,
+      flexGrow: 1,
+      minWidth: '18%',
       alignItems: 'center',
+      paddingHorizontal: 10,
       paddingVertical: 9,
       borderRadius: radius.sm,
       backgroundColor: colors.surfaceElevated,

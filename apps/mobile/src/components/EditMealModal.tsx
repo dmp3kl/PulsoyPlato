@@ -21,8 +21,9 @@ import { showAlert } from '../utils/alerts';
 
 const MEAL_TYPE_OPTIONS: Array<{ key: MealType; label: string }> = [
   { key: 'breakfast', label: 'Desayuno' },
+  { key: 'snack', label: 'Snack 1' },
   { key: 'lunch', label: 'Almuerzo' },
-  { key: 'snack', label: 'Colación' },
+  { key: 'snack2', label: 'Snack 2' },
   { key: 'dinner', label: 'Once/Cena' },
 ];
 
@@ -596,10 +597,12 @@ const makeStyles = () => StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   title: { color: colors.text, fontSize: 17, fontWeight: '900' },
   label: { color: colors.textSecondary, fontSize: 12, fontWeight: '700' },
-  slotRow: { flexDirection: 'row', gap: 6 },
+  slotRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   slotChip: {
-    flex: 1,
+    flexGrow: 1,
+    minWidth: '18%',
     alignItems: 'center',
+    paddingHorizontal: 10,
     paddingVertical: 7,
     borderRadius: radius.sm,
     backgroundColor: colors.surfaceElevated,

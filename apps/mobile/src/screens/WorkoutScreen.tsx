@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -15,6 +15,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import * as Haptics from 'expo-haptics';
 import { Ionicons } from '@expo/vector-icons';
+import {
+  analyzeWorkoutProgression,
+  type ExerciseProgressStatus,
+} from '../local/workoutProgression';
 import { api } from '../services/api';
 import { useThemedStyles } from '../context/ThemeContext';
 import { cardShadow, colors, radius, spacing } from '../theme/theme';
@@ -60,6 +64,12 @@ export const WorkoutScreen: React.FC = () => {
   const [photoNotes, setPhotoNotes] = useState('');
   const [scanningWorkout, setScanningWorkout] = useState(false);
   const [lastImported, setLastImported] = useState<ExtractedWorkoutPhoto | null>(null);
+  const [lastImportedSessionId, setLastImportedSessionId] = useState<string | null>(null);
+
+  const progression = useMemo(
+    () => analyzeWorkoutProgression(recentSessions),
+    [recentSessions],
+  );
 
   // Cycling Screenshot Telemetry Import (Fitbit / Strava / Garmin -> 8 metrics)
   const [cyclingPhoto, setCyclingPhoto] = useState<SelectedMealPhoto | null>(null);
@@ -124,6 +134,7 @@ export const WorkoutScreen: React.FC = () => {
         feeling_notes: photoNotes.trim(),
       });
       setLastImported(res.extracted);
+      setLastImportedSessionId(res.session.id);
       // Discard temporary screenshots immediately — only structured workout data is kept!
       setWorkoutPhotos([]);
       setPhotoNotes('');
@@ -369,17 +380,90 @@ export const WorkoutScreen: React.FC = () => {
                     </Text>
                   )}
 
-                  <View style={{ gap: 4, marginVertical: 4 }}>
-                    {lastImported.exercises.map((ex, i) => (
-                      <Text key={i} style={styles.resultExLine}>
-                        ✓ {ex.name} —{' '}
-                        {ex.set_details && ex.set_details.length > 0
-                          ? formatExerciseSets(ex.set_details)
-                          : `${ex.sets}× ${ex.weight_kg} kg × ${ex.reps} reps`}
-                        {ex.notes ? ` (${ex.notes})` : ''}
-                      </Text>
-                    ))}
-                  </View>
+                  {(() => {
+                    const lastProg = lastImportedSessionId
+                      ? progression.bySessionId[lastImportedSessionId]
+                      : null;
+                    return (
+                      <>
+                        {!!lastProg?.headline && (
+                          <View
+                            style={[
+                              styles.progBanner,
+                              lastProg.tone === 'pr' && styles.progBannerPr,
+                              lastProg.tone === 'neutral' && styles.progBannerNeutral,
+                              lastProg.tone === 'lower' && styles.progBannerLower,
+                            ]}
+                          >
+                            <Ionicons
+                              name={
+                                lastProg.tone === 'pr'
+                                  ? 'trophy'
+                                  : lastProg.tone === 'improved'
+                                    ? 'trending-up'
+                                    : lastProg.tone === 'lower'
+                                      ? 'trending-down'
+                                      : 'information-circle-outline'
+                              }
+                              size={14}
+                              color={
+                                lastProg.tone === 'pr'
+                                  ? colors.amber
+                                  : lastProg.tone === 'improved'
+                                    ? colors.primary
+                                    : lastProg.tone === 'lower'
+                                      ? colors.rose
+                                      : colors.textSecondary
+                              }
+                            />
+                            <Text
+                              style={[
+                                styles.progBannerText,
+                                lastProg.tone === 'pr' && { color: colors.amberCardText },
+                                lastProg.tone === 'neutral' && { color: colors.textSecondary },
+                                lastProg.tone === 'lower' && { color: colors.rose },
+                              ]}
+                            >
+                              {lastProg.headline}
+                            </Text>
+                          </View>
+                        )}
+                        <View style={{ gap: 5, marginVertical: 4 }}>
+                          {lastImported.exercises.map((ex, i) => {
+                            const delta = lastProg?.exerciseDeltas[i] ?? null;
+                            return (
+                              <View key={i} style={styles.exProgressBlock}>
+                                <Text style={styles.resultExLine}>
+                                  ✓ {ex.name} —{' '}
+                                  {ex.set_details && ex.set_details.length > 0
+                                    ? formatExerciseSets(ex.set_details)
+                                    : `${ex.sets}× ${ex.weight_kg} kg × ${ex.reps} reps`}
+                                  {ex.notes ? ` (${ex.notes})` : ''}
+                                </Text>
+                                {delta && (
+                                  <View
+                                    style={[
+                                      styles.deltaPill,
+                                      deltaPillStyle(delta.status, styles),
+                                    ]}
+                                  >
+                                    <Text
+                                      style={[
+                                        styles.deltaPillText,
+                                        deltaPillTextStyle(delta.status),
+                                      ]}
+                                    >
+                                      {delta.status === 'pr' ? `🏆 ${delta.badgeText}` : delta.badgeText}
+                                    </Text>
+                                  </View>
+                                )}
+                              </View>
+                            );
+                          })}
+                        </View>
+                      </>
+                    );
+                  })()}
                   <Text style={styles.resultFeedback}>{lastImported.coach_feedback}</Text>
                   <View style={styles.tipBox}>
                     <Ionicons name="nutrition-outline" size={14} color={colors.primary} />
@@ -581,41 +665,108 @@ export const WorkoutScreen: React.FC = () => {
                   </Text>
                 </View>
               ) : (
-                recentSessions.slice(0, 8).map((sess) => (
-                  <View key={sess.id} style={styles.historyCard}>
-                    <View style={{ flex: 1, gap: 4 }}>
-                      <View style={styles.resultHeader}>
-                        <Text style={styles.historyName}>{sess.day_name}</Text>
-                        <TouchableOpacity onPress={() => handleDeleteSession(sess.id)} hitSlop={8}>
-                          <Ionicons name="trash-outline" size={16} color={colors.textMuted} />
-                        </TouchableOpacity>
+                recentSessions.slice(0, 8).map((sess) => {
+                  const sessProg = progression.bySessionId[sess.id] ?? null;
+                  return (
+                    <View key={sess.id} style={styles.historyCard}>
+                      <View style={{ flex: 1, gap: 5 }}>
+                        <View style={styles.resultHeader}>
+                          <Text style={styles.historyName}>{sess.day_name}</Text>
+                          <TouchableOpacity onPress={() => handleDeleteSession(sess.id)} hitSlop={8}>
+                            <Ionicons name="trash-outline" size={16} color={colors.textMuted} />
+                          </TouchableOpacity>
+                        </View>
+                        <Text style={styles.historyMeta}>
+                          {sess.date} • {sess.duration_min} min • {sess.notes}
+                        </Text>
+                        {(sess.avg_hr_bpm ||
+                          sess.max_hr_bpm ||
+                          sess.cardio_load ||
+                          sess.zone_minutes) && (
+                          <Text style={styles.telemetrySummaryLine}>
+                            {[
+                              sess.avg_hr_bpm ? `FC prom ${sess.avg_hr_bpm} ppm` : '',
+                              sess.max_hr_bpm ? `FC máx ${sess.max_hr_bpm} ppm` : '',
+                              sess.cardio_load ? `Carga ${sess.cardio_load}` : '',
+                              sess.zone_minutes ? `${sess.zone_minutes} min zona` : '',
+                            ]
+                              .filter(Boolean)
+                              .join(' · ')}
+                          </Text>
+                        )}
+                        {!!sessProg?.headline && (
+                          <View
+                            style={[
+                              styles.progBanner,
+                              sessProg.tone === 'pr' && styles.progBannerPr,
+                              sessProg.tone === 'neutral' && styles.progBannerNeutral,
+                              sessProg.tone === 'lower' && styles.progBannerLower,
+                            ]}
+                          >
+                            <Ionicons
+                              name={
+                                sessProg.tone === 'pr'
+                                  ? 'trophy'
+                                  : sessProg.tone === 'improved'
+                                    ? 'trending-up'
+                                    : sessProg.tone === 'lower'
+                                      ? 'trending-down'
+                                      : 'information-circle-outline'
+                              }
+                              size={13}
+                              color={
+                                sessProg.tone === 'pr'
+                                  ? colors.amber
+                                  : sessProg.tone === 'improved'
+                                    ? colors.primary
+                                    : sessProg.tone === 'lower'
+                                      ? colors.rose
+                                      : colors.textSecondary
+                              }
+                            />
+                            <Text
+                              style={[
+                                styles.progBannerText,
+                                sessProg.tone === 'pr' && { color: colors.amberCardText },
+                                sessProg.tone === 'neutral' && { color: colors.textSecondary },
+                                sessProg.tone === 'lower' && { color: colors.rose },
+                              ]}
+                            >
+                              {sessProg.headline}
+                            </Text>
+                          </View>
+                        )}
+                        {sess.exercises.map((ex, i) => {
+                          const delta = sessProg?.exerciseDeltas[i] ?? null;
+                          return (
+                            <View key={`${sess.id}-e-${i}`} style={styles.exProgressBlock}>
+                              <Text style={styles.historyExLine}>
+                                • {ex.name} — {formatExerciseSets(ex.sets)}
+                              </Text>
+                              {delta && (
+                                <View
+                                  style={[
+                                    styles.deltaPill,
+                                    deltaPillStyle(delta.status, styles),
+                                  ]}
+                                >
+                                  <Text
+                                    style={[
+                                      styles.deltaPillText,
+                                      deltaPillTextStyle(delta.status),
+                                    ]}
+                                  >
+                                    {delta.status === 'pr' ? `🏆 ${delta.badgeText}` : delta.badgeText}
+                                  </Text>
+                                </View>
+                              )}
+                            </View>
+                          );
+                        })}
                       </View>
-                      <Text style={styles.historyMeta}>
-                        {sess.date} • {sess.duration_min} min • {sess.notes}
-                      </Text>
-                      {(sess.avg_hr_bpm ||
-                        sess.max_hr_bpm ||
-                        sess.cardio_load ||
-                        sess.zone_minutes) && (
-                        <Text style={styles.telemetrySummaryLine}>
-                          {[
-                            sess.avg_hr_bpm ? `FC prom ${sess.avg_hr_bpm} ppm` : '',
-                            sess.max_hr_bpm ? `FC máx ${sess.max_hr_bpm} ppm` : '',
-                            sess.cardio_load ? `Carga ${sess.cardio_load}` : '',
-                            sess.zone_minutes ? `${sess.zone_minutes} min zona` : '',
-                          ]
-                            .filter(Boolean)
-                            .join(' · ')}
-                        </Text>
-                      )}
-                      {sess.exercises.map((ex, i) => (
-                        <Text key={`${sess.id}-e-${i}`} style={styles.historyExLine}>
-                          • {ex.name} — {formatExerciseSets(ex.sets)}
-                        </Text>
-                      ))}
                     </View>
-                  </View>
-                ))
+                  );
+                })
               )}
             </View>
 
@@ -865,5 +1016,81 @@ const makeStyles = () => StyleSheet.create({
   historyName: { flex: 1, color: colors.text, fontSize: 14, fontWeight: '800' },
   historyMeta: { color: colors.textSecondary, fontSize: 12 },
   historyExLine: { color: colors.accentBodyText, fontSize: 12, lineHeight: 17 },
+  exProgressBlock: {
+    gap: 3,
+    paddingVertical: 1,
+  },
+  progBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: colors.primarySoft,
+    borderWidth: 1,
+    borderColor: 'rgba(16, 185, 129, 0.28)',
+    borderRadius: radius.sm,
+    paddingHorizontal: 9,
+    paddingVertical: 6,
+    marginVertical: 2,
+  },
+  progBannerPr: {
+    backgroundColor: 'rgba(245, 158, 11, 0.14)',
+    borderColor: 'rgba(245, 158, 11, 0.35)',
+  },
+  progBannerNeutral: {
+    backgroundColor: colors.surfaceElevated,
+    borderColor: colors.border,
+  },
+  progBannerLower: {
+    backgroundColor: colors.roseSoft,
+    borderColor: 'rgba(244, 63, 94, 0.3)',
+  },
+  progBannerText: {
+    flex: 1,
+    color: colors.emeraldText,
+    fontSize: 11,
+    fontWeight: '800',
+    lineHeight: 16,
+  },
+  deltaPill: {
+    alignSelf: 'flex-start',
+    marginLeft: 10,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: radius.full,
+  },
+  deltaPillPr: {
+    backgroundColor: 'rgba(245, 158, 11, 0.18)',
+  },
+  deltaPillImproved: {
+    backgroundColor: colors.primarySoft,
+  },
+  deltaPillSame: {
+    backgroundColor: colors.surfaceElevated,
+  },
+  deltaPillLower: {
+    backgroundColor: colors.roseSoft,
+  },
+  deltaPillText: {
+    fontSize: 10,
+    fontWeight: '800',
+    fontVariant: ['tabular-nums'],
+  },
   telemetrySummaryLine: { color: colors.sky, fontSize: 11, fontWeight: '700' },
 });
+
+function deltaPillStyle(
+  status: ExerciseProgressStatus,
+  styles: ReturnType<typeof makeStyles>,
+) {
+  if (status === 'pr') return styles.deltaPillPr;
+  if (status === 'improved') return styles.deltaPillImproved;
+  if (status === 'lower') return styles.deltaPillLower;
+  return styles.deltaPillSame;
+}
+
+function deltaPillTextStyle(status: ExerciseProgressStatus) {
+  if (status === 'pr') return { color: colors.amber };
+  if (status === 'improved') return { color: colors.primary };
+  if (status === 'lower') return { color: colors.rose };
+  return { color: colors.textMuted };
+}

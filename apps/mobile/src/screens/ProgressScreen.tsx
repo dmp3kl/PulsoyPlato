@@ -16,6 +16,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import * as Haptics from 'expo-haptics';
 import { Ionicons } from '@expo/vector-icons';
+import { ExerciseProgressChart } from '../components/ExerciseProgressChart';
 import { FoodRestrictionsCard } from '../components/FoodRestrictionsCard';
 import { InBodyAnalysisCard } from '../components/InBodyAnalysisCard';
 import { MedicationsCard } from '../components/MedicationsCard';
@@ -33,6 +34,7 @@ import type {
   ProgressAnalytics,
   ProgressInsight,
   WeightsResponse,
+  WorkoutSession,
 } from '../types/api';
 import { showAlert, showConfirm } from '../utils/alerts';
 import { pickMealPhoto } from '../utils/image';
@@ -58,6 +60,7 @@ export const ProgressScreen: React.FC = () => {
   const [analytics, setAnalytics] = useState<ProgressAnalytics | null>(null);
   const [inbodyHistory, setInbodyHistory] = useState<InBodyHistoryResponse | null>(null);
   const [medications, setMedications] = useState<MedicationEntry[]>([]);
+  const [workoutSessions, setWorkoutSessions] = useState<WorkoutSession[]>([]);
   const [insight, setInsight] = useState<ProgressInsight | null>(null);
   const [loadingInsight, setLoadingInsight] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -110,16 +113,18 @@ export const ProgressScreen: React.FC = () => {
   const load = useCallback(async (isRefresh = false) => {
     if (isRefresh) setRefreshing(true);
     try {
-      const [res, anRes, ibRes, medRes] = await Promise.all([
+      const [res, anRes, ibRes, medRes, sessRes] = await Promise.all([
         api.getWeights(),
         api.getProgressAnalytics(),
         api.getInBodyHistory(),
         api.getMedications(),
+        api.getWorkoutSessions(),
       ]);
       setWeights(res);
       setAnalytics(anRes.analytics);
       setInbodyHistory(ibRes);
       setMedications(medRes.medications);
+      setWorkoutSessions(sessRes.recentSessions);
       setNewWeight(String(res.summary.current_kg));
     } catch (err) {
       showAlert('Error', err instanceof Error ? err.message : 'No se pudo cargar tu progreso.');
@@ -447,6 +452,9 @@ export const ProgressScreen: React.FC = () => {
                 )}
               </View>
             )}
+
+            {/* STRENGTH PROGRESSION CHART (WEIGHTS + REPS PER EXERCISE & TOTAL VOLUME) */}
+            <ExerciseProgressChart sessions={workoutSessions} />
 
             {/* KPI Summary Row */}
             <View style={styles.kpiRow}>
