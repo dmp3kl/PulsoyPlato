@@ -3,7 +3,7 @@
     "name": "Pulso & Plato",
     "slug": "kairofit-ai",
     "scheme": "kairofit",
-    "version": "1.4.0",
+    "version": "1.5.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -16,7 +16,7 @@
     },
     "android": {
       "package": "com.kairofit.app",
-      "versionCode": 6,
+      "versionCode": 7,
       "softwareKeyboardLayoutMode": "resize",
       "permissions": [
         "CAMERA",
@@ -36,7 +36,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Permite a KairoFit AI usar la cámara para escanear códigos de barras y fotografiar platos."
+          "cameraPermission": "Permite a Pulso & Plato usar la cámara para escanear códigos de barras y fotografiar platos."
         }
       ],
       "expo-sharing",

@@ -1,0 +1,93 @@
+name: Build Android APK (Pulso & Plato)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'apps/mobile/**'
+      - '.github/workflows/build-android-apk.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-apk:
+    name: Compilar Pulso & Plato (.apk)
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install mobile dependencies
+        working-directory: apps/mobile
+        run: npm ci
+
+      - name: TypeScript check
+        working-directory: apps/mobile
+        run: npm run typecheck
+
+      - name: Expo Prebuild (Android)
+        working-directory: apps/mobile
+        run: npx expo prebuild --platform android --clean --non-interactive
+
+      - name: Build Release APK
+        working-directory: apps/mobile/android
+        env:
+          ORG_GRADLE_PROJECT_reactNativeArchitectures: arm64-v8a,armeabi-v7a
+          GRADLE_OPTS: -Xmx4096m -Dorg.gradle.jvmargs="-Xmx4096m -XX:MaxMetaspaceSize=1024m"
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Prepare APK file
+        run: |
+          VERSION=$(node -p "require('./apps/mobile/app.json').expo.version")
+          echo "APP_VERSION=${VERSION}" >> "$GITHUB_ENV"
+          mkdir -p release-out
+          cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk "release-out/Pulso-y-Plato.apk"
+          ls -lh release-out/Pulso-y-Plato.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Pulso-y-Plato-v${{ env.APP_VERSION }}-apk
+          path: release-out/Pulso-y-Plato.apk
+          retention-days: 30
+
+      - name: Publish direct download on GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-apk
+          name: Pulso & Plato v${{ env.APP_VERSION }} (Android APK)
+          body: |
+            Compilación automática de **Pulso & Plato v${{ env.APP_VERSION }}** para Android.
+
+            - Commit: `${{ github.sha }}`
+            - Instala `Pulso-y-Plato.apk` directamente en tu teléfono Android.
+            - Si vienes de una versión anterior compilada en Expo EAS, descarga primero tu respaldo `.json` en **Ajustes → Respaldo local**, desinstala la versión anterior, instala este `.apk` e importa tu `.json`. Las actualizaciones siguientes desde aquí se instalarán encima sin perder datos.
+          files: release-out/Pulso-y-Plato.apk
+          make_latest: true
